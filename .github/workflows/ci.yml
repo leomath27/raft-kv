@@ -1,0 +1,22 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build, unit tests, 300-seed Raft simulation, integration tests
+        run: make check
+  sanitizers:
+    runs-on: ubuntu-latest
+    env:
+      SAN: -fsanitize=address,undefined -fno-omit-frame-pointer
+      # The unit-test helper mk_entries() does not free its allocations, so leak
+      # detection stays off; memory-safety and UB checks stay on.
+      ASAN_OPTIONS: detect_leaks=0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unit tests and simulation under ASan + UBSan
+        run: |
+          make CFLAGS="-std=gnu11 -O1 -g -Wall -Wextra -Wno-unused-parameter $SAN" LDFLAGS="$SAN" all unit sim
+          build/unit
