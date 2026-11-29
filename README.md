@@ -137,3 +137,7 @@ scripts/cluster.sh  local cluster helper         results/       raw output of th
 - Measured **median 187 ms (max 264 ms) leader failover** and 191 ms to the first committed write over 30 `kill -9` trials (3 nodes, 150–300 ms election timeout); tolerates f node failures in a 2f+1 cluster (1/3, 2/5).
 - Validated correctness with a deterministic fault-injection simulator (3,000 seeds; message loss/duplication/reordering, partitions, crashes that discard unsynced state) checking Election Safety, State Machine Safety, Leader Completeness and Log Matching, and with a Jepsen-style harness (kill -9, SIGSTOP, partitions, full-cluster power loss) whose recorded histories of **48k+ concurrent operations passed a Wing-Gong linearizability check with no lost acknowledged writes**; proved the checkers can fail via injected-bug mutation tests and a negative-control run.
 - Reached **~140k writes/s (fsync on) and ~760k linearizable reads/s** pipelined on a shared 2-core VM via group commit and batched ReadIndex; found and fixed a replication-window bug (duplicate batch resends) and a quadratic buffer-compaction bug.
+
+## CI
+
+GitHub Actions runs `make check` (unit tests, the 300-seed Raft simulation and the integration suite) on every push, plus a second job that runs the unit tests and the simulation under AddressSanitizer and UBSan.
